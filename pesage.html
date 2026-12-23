@@ -1,0 +1,2815 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>John Crane | Logiciel de pesage</title>
+
+<style>
+:root {
+  --blue:#0876b9;
+  --navy:#153c60;
+  --green:#16803c;
+  --red:#c92e35;
+  --bg:#edf1f5;
+  --border:#d2dce6;
+}
+
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  background:var(--bg);
+  font-family:Arial,Helvetica,sans-serif;
+  color:#243447;
+}
+
+header {
+  background:white;
+  border-bottom:4px solid var(--blue);
+  padding:18px 30px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.brand {
+  color:var(--blue);
+  font-size:32px;
+  font-weight:bold;
+}
+
+.subtitle {
+  font-size:12px;
+  color:#66788a;
+  margin-top:4px;
+}
+
+nav {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  background:var(--navy);
+  padding:12px 20px;
+}
+
+button {
+  border:0;
+  background:var(--blue);
+  color:white;
+  padding:11px 17px;
+  border-radius:6px;
+  cursor:pointer;
+  font-weight:bold;
+}
+
+button:hover { filter:brightness(.92); }
+button:disabled { opacity:.45;cursor:not-allowed; }
+
+nav button { background:#315c81; }
+nav button.active { background:#0b91df; }
+
+.green { background:var(--green); }
+.red { background:var(--red); }
+.gray { background:#65798d; }
+
+main {
+  max-width:1280px;
+  margin:20px auto;
+  padding:0 15px;
+}
+
+.page { display:none; }
+.page.active { display:block; }
+
+.layout {
+  display: grid;
+  grid-template-columns: 28% 36% 34%;
+  gap: 1%;
+  align-items: start;
+}
+
+.layout > div {
+  min-width: 0;
+}
+
+@media(max-width:850px) {
+  .layout { grid-template-columns:1fr; }
+  .row { grid-template-columns:1fr; }
+  .weight { font-size:44px; }
+  header { padding:15px; }
+}
+
+
+
+.card {
+  background:white;
+  border-radius:9px;
+  padding:20px;
+  margin-bottom:16px;
+  box-shadow:0 2px 7px #00000012;
+}
+
+.card h2 {
+  margin:0 0 18px;
+  padding-bottom:10px;
+  border-bottom:1px solid var(--border);
+  color:var(--navy);
+  font-size:19px;
+}
+
+.row {
+  display:grid;
+  grid-template-columns:43% 57%;
+  gap:10px;
+  align-items:center;
+  margin-bottom:12px;
+}
+
+label {
+  font-size:14px;
+  font-weight:bold;
+}
+
+input,select {
+  width:100%;
+  padding:10px;
+  border:1px solid #b9c8d6;
+  border-radius:5px;
+  font-size:15px;
+  background:white;
+}
+
+input:read-only {
+  background:#edf2f7;
+}
+
+input[type=checkbox] {
+  width:20px;
+  height:20px;
+}
+
+.buttons {
+  display:flex;
+  flex-wrap:wrap;
+  gap:9px;
+  margin-top:18px;
+}
+
+.display {
+  background:#eaf4ff;
+  border:2px solid #bfdcf3;
+  padding:25px;
+  text-align:center;
+  border-radius:10px;
+  margin:18px 0;
+}
+
+.weight {
+  font-size:65px;
+  font-weight:bold;
+  color:var(--blue);
+}
+
+.unit { font-size:22px; }
+
+.status {
+  margin-top:12px;
+  font-size:13px;
+  color:#526477;
+}
+
+.message {
+  font-size:14px;
+  margin-top:14px;
+  min-height:18px;
+  color:var(--green);
+  font-weight:bold;
+}
+
+.info {
+  padding:12px;
+  border-radius:6px;
+  background:#eaf4ff;
+  margin-bottom:16px;
+  font-size:13px;
+}
+
+table {
+  width:100%;
+  border-collapse:collapse;
+}
+
+th,td {
+  padding:10px;
+  border-bottom:1px solid #dce4ec;
+  text-align:left;
+  font-size:13px;
+}
+
+th { background:#edf3f9; }
+
+.table-wrap { overflow-x:auto; }
+
+.badge {
+  display:inline-block;
+  border-radius:20px;
+  padding:5px 10px;
+  font-weight:bold;
+  font-size:12px;
+  background:#dbeafe;
+  color:#174c88;
+}
+
+.badge.done {
+  background:#dcfce7;
+  color:#166534;
+}
+
+@media(max-width:850px) {
+  .layout { grid-template-columns:1fr; }
+  .row { grid-template-columns:1fr; }
+  .weight { font-size:44px; }
+  header { padding:15px; }
+}
+
+.colonne-suivi {
+  position: sticky;
+  top: 15px;
+}
+
+.colonne-suivi .table-wrap {
+  max-height: 480px;
+  overflow-y: auto;
+  overflow-x: auto;
+}
+
+.colonne-suivi th {
+  position: sticky;
+  top: 0;
+  background: #edf3f9;
+  z-index: 1;
+}
+
+@media (max-width: 1100px) {
+
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  .colonne-suivi {
+    position: static;
+  }
+
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div>
+    <div class="brand">John Crane</div>
+    <div class="subtitle">
+      Logiciel de pesage industriel | Version HTML
+    </div>
+  </div>
+  <div id="dateHeader"></div>
+</header>
+
+<nav>
+  <button data-page="affaire" class="active">
+    Enregistrer une affaire
+  </button>
+  <button data-page="reservation">
+    Réserver des indices
+  </button>
+  <button data-page="pesage">
+    Pesage
+  </button>
+  <button data-page="recherche">
+    Recherche / Archives
+  </button>
+</nav>
+
+<main>
+
+<!-- ================= AFFAIRE ================= -->
+
+<section id="page-affaire" class="page active">
+
+<div class="card" style="max-width:750px;margin:auto">
+
+<h2>Enregistrer une affaire</h2>
+
+<div class="row">
+<label for="aAffaire">Affaire :</label>
+<input id="aAffaire">
+</div>
+
+<div class="row">
+<label for="aPoste">Poste :</label>
+<input id="aPoste">
+</div>
+
+<div class="row">
+<label for="aOrdre">Ordre de fabrication :</label>
+<input id="aOrdre">
+</div>
+
+<div class="row">
+<label for="aLot">Lot :</label>
+<input id="aLot" type="number" min="1" value="1">
+</div>
+
+<div class="row">
+  <label for="aQuantite">Nombre de vis à peser :</label>
+  <input
+    id="aQuantite"
+    type="number"
+    min="1"
+    max="60"
+    step="1"
+    value="1"
+    required
+  >
+</div>
+
+<div class="row">
+<label for="aOperateur">Opérateur :</label>
+<select id="aOperateur">
+<option value="">Sélectionner</option>
+</select>
+</div>
+
+<div class="row">
+<label for="aDate">Date :</label>
+<input id="aDate" type="date">
+</div>
+
+<div class="row">
+<label for="aGpn">GPN jeu de vis :</label>
+<input id="aGpn">
+</div>
+
+<div class="row">
+<label for="manuel">
+Ensemble supérieur à 2000 g<br>
+Balance en manuel
+</label>
+<input id="manuel" type="checkbox">
+</div>
+
+<div class="row">
+<label for="aBalance">N° balance :</label>
+<select id="aBalance">
+<option>DEV-BA-0001</option>
+<option>BAL-0004</option>
+<option>BAL-0005</option>
+</select>
+</div>
+
+<div class="buttons">
+<button class="green" id="saveAffaire">
+Valider les données
+</button>
+
+<button class="gray" id="resetAffaire">
+Corriger les données
+</button>
+
+<button id="lastAffaire">
+Récupérer dernière affaire
+</button>
+
+<button id="startPesage">
+Lancer le pesage
+</button>
+</div>
+
+<p class="message" id="messageAffaire"></p>
+
+</div>
+</section>
+
+<!-- ================= RESERVATION ================= -->
+
+<section id="page-reservation" class="page">
+
+<div class="card">
+
+<h2>Réservation des indices</h2>
+
+<div class="info">
+Les indices sont composés de trois lettres majuscules.
+Lors d'une réservation en série, le numéro de lot
+de l'OF est également incrémenté.
+</div>
+
+<div class="row">
+<label>Affaire en cours :</label>
+<input id="rAffaire" readonly>
+</div>
+
+<div class="row">
+<label>OF de départ :</label>
+<input id="rOf" readonly>
+</div>
+
+<div class="row">
+<label>Dernier indice réservé :</label>
+<input id="dernierIndice" readonly>
+</div>
+
+<div class="row">
+<label>Prochain indice proposé :</label>
+<input id="prochainIndice" readonly>
+</div>
+
+<div class="row">
+<label for="indiceDepart">Indice de départ :</label>
+<input id="indiceDepart" maxlength="3"
+placeholder="Ex. DYS">
+</div>
+
+<div class="row">
+<label for="nbIndices">Nombre d'indices :</label>
+<input id="nbIndices" type="number"
+min="1" max="100" value="1">
+</div>
+
+<div class="buttons">
+<button class="green" id="reserver">
+RÉSERVER LES INDICES
+</button>
+
+<button class="gray" id="retourPesage">
+Retour au pesage
+</button>
+</div>
+
+<p class="message" id="messageReservation"></p>
+
+</div>
+
+<div class="card">
+<h2>Liste des indices réservés</h2>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>OF</th>
+<th>Affaire</th>
+<th>Indice</th>
+<th>Statut</th>
+<th>Date</th>
+</tr>
+</thead>
+<tbody id="tableIndices"></tbody>
+</table>
+</div>
+</div>
+
+</section>
+
+<!-- ================= PESAGE ================= -->
+
+<section id="page-pesage" class="page">
+
+<div class="layout">
+
+  <!-- ========== COLONNE 1 : AFFAIRE ET TOLÉRANCES ========== -->
+
+  <div class="colonne-affaire">
+
+    <div class="card">
+
+      <h2>Affaire en cours</h2>
+
+      <div class="row">
+        <label>Indice des vis :</label>
+        <select id="pIndice">
+          <option value="">Sélectionner un indice</option>
+        </select>
+      </div>
+
+      <div class="row">
+        <label>Affaire :</label>
+        <input id="pAffaire" readonly>
+      </div>
+
+      <div class="row">
+        <label>Poste :</label>
+        <input id="pPoste" readonly>
+      </div>
+
+      <div class="row">
+        <label>Ordre Fabrication :</label>
+        <input id="pOrdre" readonly>
+      </div>
+
+      <div class="row">
+        <label>GPN jeu de vis :</label>
+        <input id="pGpn" readonly>
+      </div>
+
+      <div class="row">
+        <label>Opérateur :</label>
+        <input id="pOperateur" readonly>
+      </div>
+
+      <div class="row">
+        <label>N° balance :</label>
+        <input id="pBalance" readonly>
+      </div>
+
+    </div>
+
+
+    <!-- CALCUL DES TOLÉRANCES -->
+
+    <div class="card">
+
+      <h2>Calcul de la tolérance</h2>
+
+      <div class="row">
+        <label>Poids de référence (g) :</label>
+        <input
+          id="poidsReference"
+          type="number"
+          step="any"
+        >
+      </div>
+
+      <div class="row">
+        <label>Limite mini (g) :</label>
+        <input id="limiteMini" readonly>
+      </div>
+
+      <div class="row">
+        <label>Limite maxi (g) :</label>
+        <input id="limiteMaxi" readonly>
+      </div>
+
+      <div class="buttons">
+
+        <button id="calculerTolerance">
+          CALCULER
+        </button>
+
+        <button
+          class="gray"
+          id="corrigerTolerance"
+        >
+          CORRIGER
+        </button>
+
+        <button
+          class="green"
+          id="validerTolerance"
+        >
+          VALIDER
+        </button>
+
+      </div>
+
+      <p
+        id="messageTolerance"
+        class="message"
+      ></p>
+
+    </div>
+
+  </div>
+
+
+  <!-- ========== COLONNE 2 : PESAGE ========== -->
+
+  <div class="colonne-pesage">
+
+    <div class="card">
+
+      <h2>Pesage</h2>
+
+      <div class="row">
+        <label>Référence ensemble :</label>
+        <input id="referenceEnsemble">
+      </div>
+
+      <div class="row">
+        <label>N° assemblage :</label>
+        <input
+          id="assemblage"
+          readonly
+          value="1"
+        >
+      </div>
+
+      <div class="row">
+        <label>Port série :</label>
+
+        <select id="baud">
+          <option value="9600">
+            9600 bauds
+          </option>
+        </select>
+
+      </div>
+
+      <div class="buttons">
+
+        <button id="connecter">
+          Connecter RS232
+        </button>
+
+        <button
+          class="gray"
+          id="deconnecter"
+          disabled
+        >
+          Déconnecter
+        </button>
+
+      </div>
+
+
+      <!-- AFFICHAGE DU POIDS -->
+
+      <div class="display">
+
+        <div>Poids mesuré</div>
+
+        <div class="weight">
+
+          <span id="poids">
+            0.00
+          </span>
+
+          <span class="unit">
+            g
+          </span>
+
+        </div>
+
+        <div
+          class="status"
+          id="statutBalance"
+        >
+          Balance non connectée
+        </div>
+
+      </div>
+
+
+      <!-- SAISIE MANUELLE -->
+
+      <div class="row">
+
+        <label>Poids manuel (g) :</label>
+
+        <input
+          id="poidsManuel"
+          type="number"
+          step="any"
+          placeholder="Saisir le poids"
+          disabled
+        >
+
+      </div>
+
+
+      <!-- ENREGISTREMENT -->
+
+      <div class="buttons">
+
+        <button
+          class="green"
+          id="enregistrer"
+        >
+          ENREGISTRER PESAGE
+        </button>
+
+        <button
+          class="red"
+          id="annuler"
+        >
+          ANNULER DERNIÈRE MESURE
+        </button>
+
+      </div>
+
+      <p
+        class="message"
+        id="messagePesage"
+      ></p>
+
+    </div>
+
+  </div>
+
+
+  <!-- ========== COLONNE 3 : SUIVI DES PESÉES ========== -->
+
+  <div class="colonne-suivi">
+
+
+    <!-- DERNIÈRE VALEUR MESURÉE -->
+
+    <div class="card">
+
+      <div class="buttons">
+
+        <button
+          class="green"
+          id="finaliser"
+        >
+          FINALISER LE PESAGE
+        </button>
+
+        <button id="rapport">
+          ÉDITER LE RAPPORT
+        </button>
+
+      </div>
+
+      <h2 style="margin-top:25px">
+        Dernière valeur mesurée
+      </h2>
+
+      <div class="row">
+
+        <label>Poids (g) :</label>
+
+        <input
+          id="derniereValeur"
+          readonly
+        >
+
+      </div>
+
+      <div class="row">
+
+        <label>Assemblage :</label>
+
+        <input
+          id="dernierAssemblage"
+          readonly
+        >
+
+      </div>
+
+      <div class="row">
+
+        <label>Nombre de pesées :</label>
+
+        <input
+          id="compteur"
+          readonly
+          value="0 / 60"
+        >
+
+      </div>
+
+    </div>
+
+
+    <!-- HISTORIQUE DES PESÉES -->
+
+    <div class="card">
+
+      <h2>Historique des pesées</h2>
+
+      <div class="table-wrap">
+
+        <table>
+
+          <thead>
+
+            <tr>
+              <th>Assemblage</th>
+              <th>Poids (g)</th>
+              <th>Mini</th>
+              <th>Maxi</th>
+              <th>Résultat</th>
+            </tr>
+
+          </thead>
+
+          <tbody id="historique">
+          </tbody>
+
+        </table>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+</section>
+
+<!-- ================= RECHERCHE ================= -->
+
+<section id="page-recherche" class="page">
+
+<div class="card">
+<h2>Recherche des affaires et indices</h2>
+
+<div class="row">
+<label>Recherche :</label>
+<input id="recherche"
+placeholder="Affaire, OF, indice, GPN...">
+</div>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Affaire</th>
+<th>OF</th>
+<th>Indice</th>
+<th>GPN</th>
+<th>Statut</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody id="resultats"></tbody>
+</table>
+</div>
+
+</div>
+</section>
+
+</main>
+
+<script>
+"use strict";
+
+/* =========================================
+   CONFIGURATION
+========================================= */
+
+const $ = id => document.getElementById(id);
+
+const CLE = "JC_PESAGE_HTML_V2";
+
+const OPERATEURS = [
+"1570","1591","1616","1625","1696",
+"3875","3979","4566","4615",
+"6304","6305","7791","6344"
+];
+
+const MAX_PESEES = 60;
+
+const FORMATS = {
+  affaire:/^4\d{9}$/,
+  ordre:/^7\d{7}$/,
+  gpn:/^[89]\d{7}$/
+};
+
+/* =========================================
+   STOCKAGE
+========================================= */
+
+function charger() {
+  try {
+    const data = JSON.parse(
+      localStorage.getItem(CLE) || "{}"
+    );
+
+    return {
+      affaires:Array.isArray(data.affaires)
+        ? data.affaires : [],
+      indices:Array.isArray(data.indices)
+        ? data.indices : [],
+      pesees:Array.isArray(data.pesees)
+        ? data.pesees : []
+    };
+  } catch {
+    return {
+      affaires:[],
+      indices:[],
+      pesees:[]
+    };
+  }
+}
+
+let db = charger();
+
+function sauvegarder() {
+  try {
+    localStorage.setItem(CLE, JSON.stringify(db));
+    return true;
+  } catch(e) {
+    alert("Impossible d'enregistrer les données : " + e.message);
+    return false;
+  }
+}
+
+function copie(obj) {
+  return JSON.parse(JSON.stringify(obj));
+}
+
+let affaireCourante = null;
+let indiceCourant = null;
+let toleranceValidee = false;
+
+/* =========================================
+   OUTILS
+========================================= */
+
+function texte(id) {
+  return $(id).value.trim();
+}
+
+function nombre(id) {
+  const s = texte(id).replace(",",".");
+  if (!s) return NaN;
+  return Number(s);
+}
+
+function dateLocale() {
+  const d = new Date();
+  return [
+    d.getFullYear(),
+    String(d.getMonth()+1).padStart(2,"0"),
+    String(d.getDate()).padStart(2,"0")
+  ].join("-");
+}
+
+function message(id, valeur, erreur=false) {
+  $(id).textContent = valeur;
+  $(id).style.color =
+    erreur ? "#c92e35" : "#16803c";
+}
+
+function identifiant() {
+  return crypto.randomUUID
+    ? crypto.randomUUID()
+    : String(Date.now()) + Math.random();
+}
+
+function numeroOF(a) {
+  return a.ordre + "-" + a.lot;
+}
+
+function cleIndice(x) {
+  return x.id;
+}
+
+function formatPoids(n) {
+  return Number(n).toFixed(2);
+}
+
+function verifierFormat(valeur, regex, libelle) {
+  if (!valeur) return false;
+
+  if (!regex.test(valeur)) {
+    return confirm(
+      libelle +
+      " ne respecte pas le format attendu.\n" +
+      "Voulez-vous conserver cette valeur ?"
+    );
+  }
+
+  return true;
+}
+
+/* =========================================
+   NAVIGATION
+========================================= */
+
+function page(nom) {
+  document.querySelectorAll(".page")
+    .forEach(x => {
+      x.classList.toggle(
+        "active",
+        x.id === "page-" + nom
+      );
+    });
+
+  document.querySelectorAll("[data-page]")
+    .forEach(x => {
+      x.classList.toggle(
+        "active",
+        x.dataset.page === nom
+      );
+    });
+
+  if (nom === "reservation") {
+    afficherReservation();
+  }
+
+  if (nom === "pesage") {
+    actualiserIndices();
+    afficherHistorique();
+  }
+
+  if (nom === "recherche") {
+    rechercher();
+  }
+}
+
+document.querySelectorAll("[data-page]")
+.forEach(b => {
+  b.addEventListener("click", () => {
+    page(b.dataset.page);
+  });
+});
+
+/* =========================================
+   AFFAIRES
+========================================= */
+
+OPERATEURS.forEach(op => {
+  $("aOperateur").add(
+    new Option(op, op)
+  );
+});
+
+$("aDate").value = dateLocale();
+
+$("dateHeader").textContent =
+  new Date().toLocaleDateString("fr-FR");
+
+/* =========================================
+   SCAN AFFAIRE / POSTE
+   Reproduction TextBox3_AfterUpdate VBA
+========================================= */
+
+function traiterScanAffaire() {
+
+  const contenu = $("aAffaire").value;
+
+  // Même condition que le VBA
+  if (contenu.length >= 12 && contenu.includes("/")) {
+
+    const parties = contenu.split("/");
+
+    // Partie avant le slash : affaire
+    $("aAffaire").value = parties[0];
+
+    // Partie après le slash : poste
+    $("aPoste").value = parties[1];
+
+  }
+
+  // Passage automatique au champ OF
+  $("aOrdre").focus();
+}
+
+// Exécution lorsque l'on quitte le champ Affaire
+$("aAffaire").addEventListener(
+  "change",
+  traiterScanAffaire
+);
+
+// Gestion de la touche Entrée de la douchette
+$("aAffaire").addEventListener("keydown", function(e) {
+
+  if (e.key === "Enter") {
+
+    e.preventDefault();
+
+    traiterScanAffaire();
+
+  }
+
+});
+
+function donneesAffaire() {
+  return {
+    affaire:texte("aAffaire"),
+    poste:texte("aPoste"),
+    ordre:texte("aOrdre"),
+    lot:texte("aLot") || "1",
+	quantite:Number($("aQuantite").value),
+    operateur:texte("aOperateur"),
+    date:texte("aDate"),
+    gpn:texte("aGpn"),
+	manuel:texte("aBalance") !== "DEV-BA-0001",
+    balance:texte("aBalance")
+  };
+}
+
+function remplirAffaire(a) {
+  $("aAffaire").value = a.affaire || "";
+  $("aPoste").value = a.poste || "";
+  $("aOrdre").value = a.ordre || "";
+  $("aLot").value = a.lot || "1";
+  $("aOperateur").value = a.operateur || "";
+  $("aQuantite").value = a.quantite || 1;
+  $("aDate").value = a.date || dateLocale();
+  $("aGpn").value = a.gpn || "";
+  $("manuel").checked = !!a.manuel;
+  $("aBalance").value =
+    a.balance || "DEV-BA-0001";
+}
+
+function enregistrerAffaire() {
+  const a = donneesAffaire();
+  
+  if (
+  !Number.isSafeInteger(a.quantite) ||
+  a.quantite < 1 ||
+  a.quantite > 60
+) {
+  message(
+    "messageAffaire",
+    "Le nombre de vis doit être compris entre 1 et 60.",
+    true
+  );
+  return false;
+}
+
+  if (!a.affaire || !a.poste ||
+      !a.ordre || !a.gpn ||
+      !a.operateur) {
+    message(
+      "messageAffaire",
+      "Renseigner les informations obligatoires.",
+      true
+    );
+    return false;
+  }
+
+  if (!/^\d+$/.test(a.lot) ||
+      Number(a.lot) < 1) {
+    message("messageAffaire","Lot invalide.",true);
+    return false;
+  }
+
+  if (!verifierFormat(
+    a.affaire,FORMATS.affaire,"Affaire"
+  )) return false;
+
+  if (!verifierFormat(
+    a.ordre,FORMATS.ordre,"OF"
+  )) return false;
+
+  if (!verifierFormat(
+    a.gpn,FORMATS.gpn,"GPN"
+  )) return false;
+
+  const ancienne = db.affaires.find(x =>
+    numeroOF(x) === numeroOF(a)
+  );
+
+  const nouvelle = {
+    ...a,
+    id:ancienne?.id || identifiant(),
+    enregistrement:new Date().toISOString()
+  };
+
+  const index = db.affaires.findIndex(x =>
+    numeroOF(x) === numeroOF(a)
+  );
+
+  const sauvegarde = copie(db.affaires);
+
+  if (index >= 0) {
+    db.affaires[index] = nouvelle;
+  } else {
+    db.affaires.push(nouvelle);
+  }
+
+  if (!sauvegarder()) {
+    db.affaires = sauvegarde;
+    return false;
+  }
+
+  affaireCourante = nouvelle;
+
+  message(
+    "messageAffaire",
+    "Affaire enregistrée : " + numeroOF(a)
+  );
+
+  return true;
+}
+
+$("saveAffaire").onclick = enregistrerAffaire;
+
+$("resetAffaire").onclick = () => {
+  document.querySelectorAll(
+    "#page-affaire input"
+  ).forEach(x => {
+    if (x.type === "checkbox") {
+      x.checked = false;
+    } else {
+      x.value = "";
+    }
+  });
+
+  $("aOperateur").value = "";
+  $("aBalance").value = "DEV-BA-0001";
+  $("aLot").value = "1";
+  $("aDate").value = dateLocale();
+};
+
+$("lastAffaire").onclick = () => {
+  const a = db.affaires.at(-1);
+
+  if (a) {
+    remplirAffaire(a);
+    message(
+      "messageAffaire",
+      "Dernière affaire récupérée."
+    );
+  }
+};
+
+$("startPesage").onclick = () => {
+  if (!enregistrerAffaire()) return;
+
+  afficherAffaire(affaireCourante);
+  page("pesage");
+};
+
+function afficherAffaire(a) {
+
+  $("pAffaire").value = a.affaire;
+  $("pPoste").value = a.poste;
+  $("pOrdre").value = numeroOF(a);
+  $("pGpn").value = a.gpn;
+  $("pOperateur").value = a.operateur;
+  $("pBalance").value = a.balance;
+
+  // Mode automatique uniquement pour DEV-BA-0001
+  const modeManuel = a.balance !== "DEV-BA-0001";
+
+  // Conserver le mode de pesage dans l'affaire
+  a.manuel = modeManuel;
+
+  // Activer ou désactiver la saisie manuelle
+  $("poidsManuel").disabled = !modeManuel;
+
+  // Activer ou désactiver la connexion RS232
+  $("connecter").disabled = modeManuel || connexion;
+
+  $("deconnecter").disabled = modeManuel || !connexion;
+
+  // Message d'information
+  if (modeManuel) {
+
+    $("statutBalance").textContent =
+      "MODE MANUEL - Balance " + a.balance;
+
+    $("poidsManuel").placeholder =
+      "Saisir le poids affiché sur la balance";
+
+    $("poidsManuel").value = "";
+
+  } else {
+
+    $("statutBalance").textContent =
+      connexion
+        ? "Balance RS232 connectée"
+        : "MODE AUTOMATIQUE - Connexion RS232";
+
+    $("poidsManuel").value = "";
+
+  }
+}
+
+/* =========================================
+   GENERATION DES INDICES
+========================================= */
+
+function prochainIndice(indice) {
+  let s = String(indice || "").trim().toUpperCase();
+
+  if (!s) return "AAA";
+
+  if (!/^[A-Z]{3}$/.test(s)) {
+    throw new Error(
+      "L'indice doit contenir exactement 3 lettres."
+    );
+  }
+
+  if (s === "ZZZ") {
+    throw new Error(
+      "Fin de série : indice ZZZ atteint."
+    );
+  }
+
+  const a = s.split("");
+
+  for (let i=2;i>=0;i--) {
+    if (a[i] !== "Z") {
+      a[i] = String.fromCharCode(
+        a[i].charCodeAt(0)+1
+      );
+      return a.join("");
+    }
+
+    a[i] = "A";
+  }
+}
+
+function dernierIndice() {
+  return db.indices.at(-1)?.indice || "";
+}
+
+function afficherReservation() {
+  if (affaireCourante) {
+    $("rAffaire").value = affaireCourante.affaire;
+    $("rOf").value = numeroOF(affaireCourante);
+  }
+
+  const dernier = dernierIndice();
+
+  $("dernierIndice").value = dernier;
+
+  try {
+    $("prochainIndice").value =
+      prochainIndice(dernier);
+
+    if (!texte("indiceDepart")) {
+      $("indiceDepart").value =
+        prochainIndice(dernier);
+    }
+  } catch(e) {
+    $("prochainIndice").value = "";
+    message("messageReservation",e.message,true);
+  }
+
+  afficherTableIndices();
+}
+
+function afficherTableIndices() {
+  const tbody = $("tableIndices");
+  tbody.replaceChildren();
+
+  for (const x of db.indices) {
+    const tr = document.createElement("tr");
+
+    [
+      x.of,
+      x.affaire,
+      x.indice,
+      x.statut,
+      new Date(x.dateReservation)
+        .toLocaleDateString("fr-FR")
+    ].forEach(v => {
+      const td = document.createElement("td");
+      td.textContent = v;
+      tr.appendChild(td);
+    });
+
+    tbody.appendChild(tr);
+  }
+}
+
+function genererSerie(depart,quantite) {
+  const resultat = [];
+  let courant = depart.toUpperCase();
+
+  for (let i=0;i<quantite;i++) {
+    if (!/^[A-Z]{3}$/.test(courant)) {
+      throw new Error("Indice invalide.");
+    }
+
+    resultat.push(courant);
+
+    if (i < quantite-1) {
+      courant = prochainIndice(courant);
+    }
+  }
+
+  return resultat;
+}
+
+function reserverSerie() {
+  if (!affaireCourante) {
+    message(
+      "messageReservation",
+      "Enregistrer une affaire avant la réservation.",
+      true
+    );
+    return;
+  }
+
+  const depart = texte("indiceDepart").toUpperCase();
+  const quantite = nombre("nbIndices");
+
+  if (!/^[A-Z]{3}$/.test(depart)) {
+    message(
+      "messageReservation",
+      "Indice de départ invalide.",
+      true
+    );
+    return;
+  }
+
+  if (!Number.isSafeInteger(quantite) ||
+      quantite < 1 || quantite > 100) {
+    message(
+      "messageReservation",
+      "Nombre d'indices compris entre 1 et 100.",
+      true
+    );
+    return;
+  }
+
+  let serie;
+
+  try {
+    serie = genererSerie(depart,quantite);
+  } catch(e) {
+    message("messageReservation",e.message,true);
+    return;
+  }
+
+  const a = affaireCourante;
+  const lotDepart = Number(a.lot);
+
+  const nouvelles = [];
+
+  for (let i=0;i<quantite;i++) {
+    const lot = lotDepart+i;
+    const of = a.ordre+"-"+lot;
+    const indice = serie[i];
+
+    const existe = db.indices.some(x =>
+      x.of.toUpperCase() === of.toUpperCase() &&
+      x.indice === indice
+    );
+
+    if (existe) {
+      message(
+        "messageReservation",
+        "Réservation refusée : " +
+        of + " / " + indice +
+        " existe déjà.",
+        true
+      );
+      return;
+    }
+
+    nouvelles.push({
+      id:identifiant(),
+      affaire:a.affaire,
+      poste:a.poste,
+      ordre:a.ordre,
+      lot:String(lot),
+      of,
+      operateur:a.operateur,
+	  quantite:a.quantite,
+      date:a.date,
+      gpn:a.gpn,
+      balance:a.balance,
+      manuel:a.manuel,
+      indice,
+      statut:"Réservé",
+      dateReservation:new Date().toISOString(),
+      referenceEnsemble:""
+    });
+  }
+
+  const ancienne = copie(db.indices);
+
+  db.indices.push(...nouvelles);
+
+  if (!sauvegarder()) {
+    db.indices = ancienne;
+    return;
+  }
+
+  message(
+    "messageReservation",
+    quantite+" indice(s) réservé(s) : "+
+    serie[0]+" à "+serie.at(-1)
+  );
+
+  afficherReservation();
+  actualiserIndices();
+}
+
+$("reserver").onclick = reserverSerie;
+
+$("retourPesage").onclick = () => {
+  page("pesage");
+};
+
+
+/* =========================================
+   SELECTION INDICE
+========================================= */
+
+function actualiserIndices() {
+  const select = $("pIndice");
+  const avant = select.value;
+
+  select.replaceChildren(
+    new Option("Sélectionner un indice","")
+  );
+
+for (const x of db.indices) {
+
+  const statut =
+    x.statut === "Terminé" ? " (Terminé)" : "";
+
+  select.add(new Option(
+    x.indice + " | OF " + x.of + statut,
+    x.id
+  ));
+
+}
+
+  if ([...select.options].some(x =>
+    x.value === avant
+  )) {
+    select.value = avant;
+  }
+
+}
+
+function chargerIndice() {
+  const id = texte("pIndice");
+
+  indiceCourant = db.indices.find(x =>
+    x.id === id
+  ) || null;
+
+  if (!indiceCourant) {
+    afficherHistorique();
+    return;
+  }
+
+  affaireCourante = indiceCourant;
+
+  afficherAffaire(indiceCourant);
+
+  $("referenceEnsemble").value =
+    indiceCourant.referenceEnsemble || "";
+
+  toleranceValidee = false;
+
+  $("poidsReference").value = "";
+  $("limiteMini").value = "";
+  $("limiteMaxi").value = "";
+
+  message(
+    "messageTolerance",
+    "Calculer et valider les tolérances."
+  );
+  
+  const termine = indiceCourant.statut === "Terminé";
+
+$("enregistrer").disabled = termine;
+$("annuler").disabled = termine;
+$("finaliser").disabled = termine;
+
+$("rapport").disabled = false;
+
+  afficherHistorique();
+}
+
+$("pIndice").addEventListener(
+  "change",chargerIndice
+);
+
+/* =========================================
+   TOLERANCES EXACTES VBA
+========================================= */
+
+function arrondir2(valeur) {
+  return Number(valeur.toFixed(2));
+}
+
+function calculerLimites(reference) {
+  if (!Number.isFinite(reference) ||
+      reference < 0) {
+    throw new Error("Référence invalide.");
+  }
+
+  let maxi;
+
+  if (reference < 200) {
+    maxi = reference+0.1;
+  } else {
+    maxi = reference+(reference*0.0005);
+  }
+
+  return {
+    mini:arrondir2(reference),
+    maxi:arrondir2(maxi)
+  };
+}
+
+$("calculerTolerance").onclick = () => {
+
+  if (!indiceCourant) {
+    message(
+      "messageTolerance",
+      "Sélectionner un indice avant de calculer.",
+      true
+    );
+    return;
+  }
+
+  const modeManuel =
+    indiceCourant.balance !== "DEV-BA-0001";
+
+  let reference;
+
+  if (modeManuel) {
+
+    // Autres balances : saisie manuelle
+    reference = nombre("poidsReference");
+
+  } else {
+
+    // DEV-BA-0001 : récupération du poids RS232
+
+    if (!connexion || poidsMesure === null) {
+
+      message(
+        "messageTolerance",
+        "Balance non connectée ou aucune mesure reçue.",
+        true
+      );
+
+      return;
+    }
+
+    // Vérifier que la mesure est récente
+    if (Date.now() - derniereReception > 3000) {
+
+      message(
+        "messageTolerance",
+        "Mesure trop ancienne. Vérifier la balance.",
+        true
+      );
+
+      return;
+    }
+
+    // Récupération de la valeur mesurée
+    reference = poidsMesure;
+
+    // Affichage du poids de référence
+    $("poidsReference").value =
+      reference.toFixed(2);
+
+  }
+
+  // Calcul des tolérances
+  try {
+
+    const limites = calculerLimites(reference);
+
+    $("limiteMini").value =
+      limites.mini.toFixed(2);
+
+    $("limiteMaxi").value =
+      limites.maxi.toFixed(2);
+
+    toleranceValidee = false;
+
+    message(
+      "messageTolerance",
+      "Référence : " +
+      reference.toFixed(2) +
+      " g | Limites calculées. Cliquer sur VALIDER."
+    );
+
+  } catch (e) {
+
+    message(
+      "messageTolerance",
+      e.message,
+      true
+    );
+
+  }
+
+};
+
+$("corrigerTolerance").onclick = () => {
+  toleranceValidee = false;
+
+  $("poidsReference").readOnly = false;
+
+  message(
+    "messageTolerance",
+    "Modification autorisée."
+  );
+};
+
+$("validerTolerance").onclick = () => {
+  const mini = nombre("limiteMini");
+  const maxi = nombre("limiteMaxi");
+
+  if (!Number.isFinite(mini) ||
+      !Number.isFinite(maxi) ||
+      mini > maxi) {
+    message(
+      "messageTolerance",
+      "Limites invalides.",true
+    );
+    return;
+  }
+
+  toleranceValidee = true;
+  $("poidsReference").readOnly = true;
+
+  message(
+    "messageTolerance",
+    "Tolérances validées."
+  );
+};
+
+$("poidsReference").addEventListener(
+  "input",() => {
+    toleranceValidee = false;
+  }
+);
+
+/* =========================================
+   BALANCE KERN PNS3000
+   RS232 9600 8N1
+========================================= */
+
+let port = null;
+let reader = null;
+let connexion = false;
+let fermeture = false;
+
+let poidsMesure = null;
+let derniereReception = 0;
+let tampon = "";
+
+function extrairePoidsPNS(trame) {
+  const position = trame.toLowerCase().indexOf("g");
+
+  if (position < 0) return null;
+
+  const partie = trame.slice(0,position);
+
+  const chiffres = partie.match(
+    /[-+]?\d+(?:[.,]\d+)?/
+  );
+
+  if (!chiffres) return null;
+
+  const valeur = Number(
+    chiffres[0].replace(",",".")
+  );
+
+  return Number.isFinite(valeur)
+    ? valeur : null;
+}
+
+function traiterTrame(trame) {
+  const valeur = extrairePoidsPNS(trame);
+
+  if (valeur === null) return;
+
+  poidsMesure = valeur;
+  derniereReception = Date.now();
+
+  $("poids").textContent =
+    formatPoids(valeur);
+
+  $("statutBalance").textContent =
+    "Dernière trame : " + trame.trim();
+}
+
+async function connecterBalance() {
+  if (!("serial" in navigator)) {
+    message(
+      "statutBalance",
+      "Web Serial indisponible. Utiliser Edge en HTTPS ou localhost."
+    );
+    return;
+  }
+
+  try {
+    port = await navigator.serial.requestPort();
+
+    await port.open({
+      baudRate:9600,
+      dataBits:8,
+      stopBits:1,
+      parity:"none",
+      flowControl:"none"
+    });
+
+    connexion = true;
+
+    $("connecter").disabled = true;
+    $("deconnecter").disabled = false;
+
+    message(
+      "statutBalance",
+      "Balance connectée. Attente de mesure."
+    );
+
+    const decodeur = new TextDecoder();
+
+    while (connexion && port.readable) {
+      reader = port.readable.getReader();
+
+      try {
+        while (connexion) {
+          const {value,done} = await reader.read();
+
+          if (done) break;
+
+          tampon += decodeur.decode(
+            value,{stream:true}
+          );
+
+          if (tampon.length > 4096) {
+            tampon = "";
+          }
+
+          // Les trames PNS se terminent par l'unité g.
+          // On conserve les caractères suivants éventuels
+          // jusqu'à la prochaine lecture.
+          let position;
+
+          while (
+            (position = tampon.toLowerCase()
+              .indexOf("g")) >= 0
+          ) {
+            const trame = tampon.slice(0,position+1);
+            tampon = tampon.slice(position+1);
+
+            traiterTrame(trame);
+          }
+        }
+      } finally {
+        reader.releaseLock();
+        reader = null;
+      }
+    }
+
+  } catch(e) {
+    message(
+      "statutBalance",
+      "Erreur RS232 : " + e.message
+    );
+  } finally {
+    if (connexion) await deconnecterBalance();
+  }
+}
+
+async function deconnecterBalance() {
+  if (fermeture) return;
+
+  fermeture = true;
+  connexion = false;
+
+  if (reader) {
+    try { await reader.cancel(); } catch {}
+  }
+
+  while (reader) {
+    await new Promise(r => setTimeout(r,20));
+  }
+
+  if (port) {
+    try { await port.close(); } catch {}
+  }
+
+  port = null;
+  poidsMesure = null;
+  derniereReception = 0;
+  tampon = "";
+
+  $("connecter").disabled = false;
+  $("deconnecter").disabled = true;
+
+  message(
+    "statutBalance",
+    "Balance déconnectée."
+  );
+
+  fermeture = false;
+}
+
+$("connecter").onclick = connecterBalance;
+$("deconnecter").onclick = deconnecterBalance;
+
+/* =========================================
+   PESAGE
+========================================= */
+
+function peseesIndice() {
+  if (!indiceCourant) return [];
+
+  return db.pesees.filter(x =>
+    x.indiceId === indiceCourant.id
+  );
+}
+
+function afficherHistorique() {
+  const tbody = $("historique");
+  tbody.replaceChildren();
+
+  const liste = peseesIndice();
+
+  for (const p of liste) {
+    const tr = document.createElement("tr");
+
+    [
+      p.assemblage,
+      formatPoids(p.poids),
+      formatPoids(p.mini),
+      formatPoids(p.maxi),
+      "Conforme"
+    ].forEach(v => {
+      const td = document.createElement("td");
+      td.textContent = v;
+      tr.appendChild(td);
+    });
+
+    tbody.appendChild(tr);
+  }
+
+  const derniere = liste.at(-1);
+
+  $("derniereValeur").value =
+    derniere ? formatPoids(derniere.poids) : "";
+
+  $("dernierAssemblage").value =
+    derniere?.assemblage || "";
+
+  $("assemblage").value = liste.length+1;
+
+const quantitePrevue =
+  Number(indiceCourant?.quantite) || MAX_PESEES;
+
+$("compteur").value =
+  liste.length + " / " + quantitePrevue;
+
+$("enregistrer").disabled =
+  liste.length >= quantitePrevue ||
+  indiceCourant?.statut === "Terminé";
+
+  $("finaliser").disabled =
+    !liste.length ||
+    indiceCourant?.statut === "Terminé";
+}
+
+$("enregistrer").onclick = () => {
+  if (!indiceCourant) {
+    message(
+      "messagePesage",
+      "Sélectionner un indice.",true
+    );
+    return;
+  }
+
+  if (indiceCourant.statut === "Terminé") {
+    message(
+      "messagePesage",
+      "Pesage déjà finalisé.",true
+    );
+    return;
+  }
+
+  if (!toleranceValidee) {
+    message(
+      "messagePesage",
+      "Valider les tolérances.",true
+    );
+    return;
+  }
+
+  const liste = peseesIndice();
+
+const quantitePrevue =
+  Number(indiceCourant.quantite) || MAX_PESEES;
+
+if (liste.length >= quantitePrevue) {
+    message(
+      "messagePesage",
+      "Quantité prévue atteinte.",true
+    );
+    return;
+  }
+
+	const manuel =
+	indiceCourant.balance !== "DEV-BA-0001";
+
+  let valeur;
+
+  if (manuel) {
+    valeur = nombre("poidsManuel");
+  } else {
+    valeur = poidsMesure;
+
+    if (!connexion ||
+        valeur === null ||
+        Date.now()-derniereReception > 3000) {
+      message(
+        "messagePesage",
+        "Aucune mesure récente reçue.",true
+      );
+      return;
+    }
+  }
+
+  if (!Number.isFinite(valeur)) {
+    message(
+      "messagePesage",
+      "Poids invalide.",true
+    );
+    return;
+  }
+
+  const mini = nombre("limiteMini");
+  const maxi = nombre("limiteMaxi");
+
+  if (valeur < mini || valeur > maxi) {
+    message(
+      "messagePesage",
+      "VALEUR HORS TOLÉRANCE : " +
+      formatPoids(valeur)+" g",true
+    );
+
+    $("poids").style.color = "#c92e35";
+    return;
+  }
+
+  $("poids").style.color = "#16803c";
+
+  const assemblage = liste.length+1;
+
+  const nouvelle = {
+    id:identifiant(),
+    indiceId:indiceCourant.id,
+    of:indiceCourant.of,
+    indice:indiceCourant.indice,
+    assemblage,
+    poids:valeur,
+    mini,
+    maxi,
+    date:new Date().toISOString()
+  };
+
+  db.pesees.push(nouvelle);
+
+  indiceCourant.referenceEnsemble =
+    texte("referenceEnsemble");
+
+  if (!sauvegarder()) {
+    db.pesees.pop();
+    return;
+  }
+
+  afficherHistorique();
+
+  message(
+    "messagePesage",
+    "Assemblage "+assemblage+
+    " enregistré : "+formatPoids(valeur)+" g"
+  );
+  if (manuel) {
+	  $("poidsManuel").value = "";
+	  $("poidsManuel").focus();
+	}
+if (assemblage === quantitePrevue) {
+    message(
+      "messagePesage",
+      "60 assemblages atteints. Finaliser le pesage."
+    );
+  }
+};
+
+/* =========================================
+   ANNULATION DERNIERE MESURE
+========================================= */
+
+$("annuler").onclick = () => {
+  if (!indiceCourant ||
+      indiceCourant.statut === "Terminé") {
+    return;
+  }
+
+  const liste = peseesIndice();
+
+  if (!liste.length) return;
+
+  if (!confirm(
+    "Annuler la dernière mesure enregistrée ?"
+  )) return;
+
+  const derniere = liste.at(-1);
+
+  const sauvegarde = copie(db.pesees);
+
+  db.pesees = db.pesees.filter(x =>
+    x.id !== derniere.id
+  );
+
+  if (!sauvegarder()) {
+    db.pesees = sauvegarde;
+    return;
+  }
+
+  afficherHistorique();
+
+  message(
+    "messagePesage",
+    "Dernière mesure annulée."
+  );
+};
+
+/* =========================================
+   FINALISATION
+========================================= */
+
+$("finaliser").onclick = () => {
+  if (!indiceCourant) return;
+
+  const liste = peseesIndice();
+
+  if (!liste.length) {
+    alert("Aucune pesée enregistrée.");
+    return;
+  }
+
+  if (!confirm(
+    "Finaliser le pesage de l'indice "+
+    indiceCourant.indice+" ?"
+  )) return;
+
+  const ancien = indiceCourant.statut;
+
+  indiceCourant.statut = "Terminé";
+  indiceCourant.dateFinalisation =
+    new Date().toISOString();
+
+  if (!sauvegarder()) {
+    indiceCourant.statut = ancien;
+    return;
+  }
+
+  message(
+    "messagePesage",
+    "Pesage finalisé et archivé localement."
+  );
+
+  afficherHistorique();
+};
+
+/* =========================================
+   RAPPORT IMPRIMABLE
+========================================= */
+
+function echapper(v) {
+  return String(v ?? "").replace(
+    /[&<>"']/g,
+    c => ({
+      "&":"&amp;",
+      "<":"&lt;",
+      ">":"&gt;",
+      '"':"&quot;",
+      "'":"&#39;"
+    })[c]
+  );
+}
+
+/* =========================================
+   CERTIFICAT DE PESAGE
+   Modèle Excel PV John Crane
+========================================= */
+
+$("rapport").onclick = () => {
+
+  if (!indiceCourant) {
+    alert("Sélectionner un indice.");
+    return;
+  }
+
+  const a = indiceCourant;
+  const liste = peseesIndice();
+
+  if (!liste.length) {
+    alert("Aucune pesée enregistrée.");
+    return;
+  }
+
+  const fenetre = window.open("", "_blank");
+
+  if (!fenetre) {
+    alert("Autoriser les fenêtres contextuelles.");
+    return;
+  }
+
+  const esc = v => String(v ?? "").replace(
+    /[&<>"']/g,
+    c => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[c]
+  );
+
+  const poids = v =>
+    Number(v).toFixed(2).replace(".", ",");
+
+  const mesures = new Map(
+    liste.map(p => [Number(p.assemblage), p])
+  );
+
+  function genererLignes(debut, fin) {
+
+    let html = "";
+
+    for (let i = debut; i <= fin; i++) {
+
+      const mesure = mesures.get(i);
+
+      html += `
+        <tr>
+          <td class="numero">
+            ${mesure ? esc(a.indice + i) : ""}
+          </td>
+          <td class="poids">
+            ${mesure ? poids(mesure.poids) : ""}
+          </td>
+        </tr>
+      `;
+    }
+
+    return html;
+  }
+
+  const lignesGauche = genererLignes(1, 30);
+  const lignesDroite = genererLignes(31, 60);
+
+  const mini = liste[0].mini;
+  const maxi = liste[0].maxi;
+
+  const memesLimites = liste.every(p =>
+    p.mini === mini && p.maxi === maxi
+  );
+
+  const conforme = liste.every(p =>
+    p.poids >= p.mini && p.poids <= p.maxi
+  );
+
+  const date = a.date
+    ? new Date(a.date + "T12:00:00")
+        .toLocaleDateString("fr-FR")
+    : "";
+
+  const rapport = `
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+<meta charset="UTF-8">
+<title>Certificat de pesage - ${esc(a.of)}</title>
+
+<style>
+
+@page {
+  size: A4 portrait;
+  margin: 7mm;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: Arial, sans-serif;
+  color: black;
+}
+
+.certificat {
+  width: 100%;
+  max-width: 196mm;
+  margin: auto;
+  font-size: 9px;
+}
+
+.entete {
+  display: grid;
+  grid-template-columns: 25% 50% 25%;
+  border: 2px solid black;
+  height: 22mm;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #0876b9;
+  font-size: 19px;
+  font-weight: bold;
+}
+
+.titre {
+  text-align: center;
+  padding: 3mm 1mm;
+  border-right: 2px solid black;
+}
+
+.titre h1 {
+  font-size: 14px;
+  font-style: italic;
+  font-weight: normal;
+  margin: 0;
+}
+
+.titre h2 {
+  font-size: 10px;
+  font-style: italic;
+  font-weight: normal;
+  margin: 2mm 0 0;
+}
+
+.societe {
+  text-align: right;
+  padding: 2mm;
+  font-size: 7px;
+  line-height: 1.4;
+}
+
+.identification {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 3mm;
+}
+
+.identification td {
+  border: 1px solid black;
+  height: 5mm;
+  padding: 1mm 2mm;
+  font-size: 9px;
+}
+
+.identification .label {
+  width: 27%;
+  background: #dce6ef;
+  font-style: italic;
+  text-align: center;
+}
+
+.identification .valeur {
+  text-align: center;
+  font-style: italic;
+}
+
+.corps {
+  display: grid;
+  grid-template-columns: 27% 40% 27%;
+  justify-content: space-between;
+  margin-top: 5mm;
+}
+
+.table-pesage {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.table-pesage th,
+.table-pesage td {
+  border: 1px solid black;
+  text-align: center;
+  height: 5.2mm;
+  padding: 0;
+  font-size: 9px;
+}
+
+.table-pesage th {
+  background: #dce6ef;
+  font-size: 8px;
+}
+
+.table-pesage .numero {
+  font-weight: bold;
+  font-style: italic;
+}
+
+.table-pesage .poids {
+  color: #00a000;
+  font-weight: bold;
+}
+
+.centre {
+  display: flex;
+  flex-direction: column;
+  gap: 4mm;
+}
+
+.bloc {
+  border: 2px solid black;
+}
+
+.bloc-titre {
+  background: #dce6ef;
+  text-align: center;
+  font-weight: bold;
+  padding: 2mm;
+  font-size: 10px;
+}
+
+.procedure {
+  color: red;
+  text-align: center;
+  font-weight: bold;
+  font-size: 11px;
+  padding: 2mm;
+}
+
+.limites {
+  padding: 3mm;
+  font-size: 11px;
+  line-height: 1.8;
+  font-weight: bold;
+}
+
+.conformite .bloc-titre {
+  background: #8fce4c;
+}
+
+.validation {
+  height: 25mm;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #8fce4c;
+  font-size: 55px;
+}
+
+.signature {
+  min-height: 65mm;
+}
+
+.signature-zone {
+  height: 55mm;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  color: #555;
+}
+
+.note {
+  font-size: 8px;
+  font-style: italic;
+  margin-top: 4mm;
+}
+
+.pied {
+  font-size: 7px;
+  text-align: center;
+  border-top: 1px solid black;
+  margin-top: 3mm;
+  padding-top: 2mm;
+  line-height: 1.4;
+}
+
+@media print {
+  .certificat {
+    max-width: none;
+  }
+
+  .corps {
+    break-inside: avoid;
+  }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="certificat">
+
+  <div class="entete">
+
+    <div class="logo">
+      John Crane
+    </div>
+
+    <div class="titre">
+
+      <h1>
+        Certificat de pesage type 3.1 selon EN10204
+      </h1>
+
+      <h2>
+        Match weighing certificate type 3.1
+        following EN10204
+      </h2>
+
+    </div>
+
+    <div class="societe">
+      <strong>John Crane France</strong><br>
+      114, rue Jules Ferry - BP 35<br>
+      76250 Déville-lès-Rouen - France<br>
+      Téléphone : 33 (0) 2 32 82 39 40<br>
+      Fax : 33 (0) 2 32 82 39 41
+    </div>
+
+  </div>
+
+  <table class="identification">
+
+    <tr>
+      <td class="label">Numéro OF / WO number</td>
+      <td class="valeur">${esc(a.of)}</td>
+    </tr>
+
+    <tr>
+      <td class="label">Numéro d'affaire / PO number</td>
+      <td class="valeur">${esc(a.affaire)}</td>
+    </tr>
+
+    <tr>
+      <td class="label">Poste / Item</td>
+      <td class="valeur">${esc(a.poste)}</td>
+    </tr>
+
+    <tr>
+      <td class="label">Indice / Indice</td>
+      <td class="valeur">${esc(a.indice)}</td>
+    </tr>
+
+    <tr>
+      <td class="label">Code GPN / John Crane Reference</td>
+      <td class="valeur">${esc(a.gpn)}</td>
+    </tr>
+
+    <tr>
+      <td class="label">Opérateur / Operator</td>
+      <td class="valeur">${esc(a.operateur)}</td>
+    </tr>
+
+    <tr>
+      <td class="label">Date / Date</td>
+      <td class="valeur">${esc(date)}</td>
+    </tr>
+
+    <tr>
+      <td class="label">N° de balance / Balance number</td>
+      <td class="valeur">${esc(a.balance)}</td>
+    </tr>
+
+  </table>
+
+  <div class="corps">
+
+    <table class="table-pesage">
+
+      <thead>
+        <tr>
+          <th>N° assemblage<br>Assembly N°</th>
+          <th>Poids (g)<br>Weight (g)</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        ${lignesGauche}
+      </tbody>
+
+    </table>
+
+    <div class="centre">
+
+      <div class="bloc">
+
+        <div class="bloc-titre">
+          Procédure de pesage /
+          Weighing instruction
+        </div>
+
+        <div class="procedure">
+          PROD-314 Révision F
+        </div>
+
+      </div>
+
+      <div class="bloc">
+
+        <div class="bloc-titre">
+          Tolérance de poids (g) /
+          Weight tolerance (g)
+        </div>
+
+        <div class="limites">
+          ${memesLimites
+            ? `Min = ${poids(mini)} g<br>
+               Max = ${poids(maxi)} g`
+            : "Limites variables : vérifier les mesures"}
+        </div>
+
+      </div>
+
+      <div class="bloc conformite">
+
+        <div class="bloc-titre">
+          Conforme / Compliant
+        </div>
+
+        <div class="validation">
+          ${conforme ? "✓" : "✗"}
+        </div>
+
+      </div>
+
+      <div class="bloc signature">
+
+        <div class="bloc-titre">
+          Signature opérateur /
+          Operator signature
+        </div>
+
+        <div class="signature-zone">
+          Opérateur : ${esc(a.operateur)}
+        </div>
+
+      </div>
+
+    </div>
+
+    <table class="table-pesage">
+
+      <thead>
+        <tr>
+          <th>N° assemblage<br>Assembly N°</th>
+          <th>Poids (g)<br>Weight (g)</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        ${lignesDroite}
+      </tbody>
+
+    </table>
+
+  </div>
+
+  <div class="note">
+
+    La quantité de vis sur le PV de pesage peut être
+    supérieure à la quantité du besoin.<br>
+
+    The quantity of screws listed on the match
+    weighing certificate may be greater than
+    the required quantity.
+
+  </div>
+
+  <div class="pied">
+
+    John Crane France |
+    114, rue Jules Ferry - BP 35 |
+    76250 Déville-lès-Rouen<br>
+
+    SA au capital de 2 100 956 € |
+    Membre du groupe SMITHS
+
+  </div>
+
+</div>
+
+</body>
+</html>
+`;
+
+  fenetre.document.open();
+  fenetre.document.write(rapport);
+  fenetre.document.close();
+
+  fenetre.focus();
+  fenetre.print();
+};
+
+/* =========================================
+   RECHERCHE
+========================================= */
+
+function rechercher() {
+  const recherche =
+    texte("recherche").toUpperCase();
+
+  const tbody = $("resultats");
+  tbody.replaceChildren();
+
+  for (const x of db.indices) {
+    const contenu = [
+      x.affaire,x.of,x.indice,x.gpn
+    ].join(" ").toUpperCase();
+
+    if (!contenu.includes(recherche)) continue;
+
+    const tr = document.createElement("tr");
+
+    [
+      x.affaire,
+      x.of,
+      x.indice,
+      x.gpn,
+      x.statut
+    ].forEach(v => {
+      const td = document.createElement("td");
+      td.textContent = v;
+      tr.appendChild(td);
+    });
+
+    const td = document.createElement("td");
+    const bouton = document.createElement("button");
+
+    bouton.textContent = "Ouvrir";
+
+bouton.onclick = () => {
+
+  // Ouvrir l'indice, même s'il est terminé
+  indiceCourant = x;
+  affaireCourante = x;
+
+  // Afficher la page de pesage
+  page("pesage");
+
+  // Récupérer les informations de l'affaire
+  afficherAffaire(x);
+
+  // Afficher l'indice sélectionné
+  const select = $("pIndice");
+
+  // Ajouter temporairement l'indice terminé
+  // à la liste pour pouvoir le consulter
+  if (![...select.options].some(o => o.value === x.id)) {
+    select.add(new Option(
+      x.indice + " | OF " + x.of + " (Terminé)",
+      x.id
+    ));
+  }
+
+  select.value = x.id;
+
+  // Afficher les mesures déjà enregistrées
+  afficherHistorique();
+
+  // Empêcher toute modification si terminé
+  const termine = x.statut === "Terminé";
+
+  $("enregistrer").disabled = termine;
+  $("annuler").disabled = termine;
+  $("finaliser").disabled = termine;
+
+  // Le rapport reste accessible
+  $("rapport").disabled = false;
+
+  if (termine) {
+    message(
+      "messagePesage",
+      "Indice " + x.indice +
+      " terminé : consultation en lecture seule."
+    );
+  } else {
+    message(
+      "messagePesage",
+      "Indice " + x.indice +
+      " ouvert pour pesage."
+    );
+  }
+};
+
+    td.appendChild(bouton);
+    tr.appendChild(td);
+    tbody.appendChild(tr);
+  }
+}
+
+$("recherche").addEventListener(
+  "input",rechercher
+);
+
+/* =========================================
+   INITIALISATION
+========================================= */
+
+const derniereAffaire = db.affaires.at(-1);
+
+if (derniereAffaire) {
+  remplirAffaire(derniereAffaire);
+}
+
+actualiserIndices();
+afficherHistorique();
+
+</script>
+
+</body>
+</html>
