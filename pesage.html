@@ -268,12 +268,20 @@ th { background:#edf3f9; }
 <body>
 
 <header>
-  <div>
-    <div class="brand">John Crane</div>
+  <div class="header-brand">
+
+    <img
+      src="johncrane.png"
+      alt="John Crane"
+      class="logo-jc"
+    >
+
     <div class="subtitle">
-      Logiciel de pesage industriel | Version HTML
+      Logiciel de pesage des vis
     </div>
+
   </div>
+
   <div id="dateHeader"></div>
 </header>
 
@@ -2486,6 +2494,26 @@ html, body {
     break-inside: avoid;
   }
 }
+
+.header-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.logo-jc {
+  width: 200px;
+  height: auto;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.header-brand .subtitle {
+  font-size: 12px;
+  color: #64748b;
+}
+
 
 </style>
 </head>
